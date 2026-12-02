@@ -2,6 +2,7 @@ package com.guilherme.biblioteca.service;
 
 import com.guilherme.biblioteca.model.Livro;
 import com.guilherme.biblioteca.repository.LivroRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +47,12 @@ public class LivroService {
     @Transactional
     public void excluir(Long id) {
         Livro livro = buscarPorId(id);
-        repository.delete(livro);
+        try {
+            repository.delete(livro);
+            repository.flush();
+        } catch (DataIntegrityViolationException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Devolva o livro antes de excluí-lo", e);
+        }
     }
 
     private void preencherCampos(Livro livro, Livro dados) {
